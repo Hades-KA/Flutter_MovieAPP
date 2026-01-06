@@ -41,21 +41,21 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBoydea5YpjxZIZd8ys4dyrBMZUhW0aCrM',
-    appId: '1:361498759782:web:d720eb5545c36b532f93a7',
-    messagingSenderId: '361498759782',
-    projectId: 'flutter-movie-app-aabe2',
-    authDomain: 'flutter-movie-app-aabe2.firebaseapp.com',
-    storageBucket: 'flutter-movie-app-aabe2.firebasestorage.app',
-    measurementId: 'G-45E4Y99FWC',
+    apiKey: 'AIzaSyB9VubqVt55y9J8N8iLVLntZHX6PNO2a_4',
+    appId: '1:920098138654:web:381373fb9684c30bf51c0f',
+    messagingSenderId: '920098138654',
+    projectId: 'flutter-movie-app-4131a',
+    authDomain: 'flutter-movie-app-4131a.firebaseapp.com',
+    storageBucket: 'flutter-movie-app-4131a.firebasestorage.app',
+    measurementId: 'G-J7MPFK2HZC',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyD74lTz7gUU8EO-yvyJ_eg8WHb3GZ2fj14',
-    appId: '1:361498759782:android:3f6aa9aa614af0d22f93a7',
-    messagingSenderId: '361498759782',
-    projectId: 'flutter-movie-app-aabe2',
-    storageBucket: 'flutter-movie-app-aabe2.firebasestorage.app',
+    apiKey: 'AIzaSyCtSni4tYxVDxDegGI-VJpHdCTSa4inA-4',
+    appId: '1:920098138654:android:7f668d2cf7e4cb77f51c0f',
+    messagingSenderId: '920098138654',
+    projectId: 'flutter-movie-app-4131a',
+    storageBucket: 'flutter-movie-app-4131a.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(

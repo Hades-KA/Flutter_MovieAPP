@@ -1,103 +1,195 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+
+import '../services/user_profile_service.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF1A103C),
-      appBar: AppBar(
-        title: const Text(
-          "Profile",
-          style: TextStyle(fontWeight: FontWeight.bold),
+  Future<void> _editName(BuildContext context, UserProfileService service, User user, String currentName) async {
+    final controller = TextEditingController(text: currentName);
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Edit Profile'),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(labelText: 'Name'),
         ),
-        centerTitle: true,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.settings, color: Colors.white),
-            onPressed: () {}, // Nút cài đặt giả
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Save'),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const SizedBox(height: 20),
+    );
 
-            // 1. AVATAR VÀ TÊN
-            const Center(
-              child: CircleAvatar(
-                radius: 60,
-                backgroundImage: NetworkImage(
-                  'https://i.pravatar.cc/300',
-                ), // Ảnh avatar ngẫu nhiên từ mạng
-                backgroundColor: Colors.deepPurple,
-              ),
-            ),
-            const SizedBox(height: 15),
-            const Text(
-              "Movie Lover",
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-            const Text(
-              "member@movieapp.com",
-              style: TextStyle(fontSize: 14, color: Colors.grey),
-            ),
-            const SizedBox(height: 30),
+    final newName = controller.text.trim();
+    if (ok == true && newName.isNotEmpty) {
+      await service.updateName(uid: user.uid, name: newName);
+    }
+  }
 
-            // 2. THỐNG KÊ (Stats)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+  @override
+  Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+
+    // Nếu ai đó vào Profile mà chưa login
+    if (user == null) {
+      return Scaffold(
+        backgroundColor: const Color(0xFF1A103C),
+        appBar: AppBar(
+          title: const Text("Profile"),
+          centerTitle: true,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+        ),
+        body: const Center(
+          child: Text(
+            'Bạn chưa đăng nhập',
+            style: TextStyle(color: Colors.white70),
+          ),
+        ),
+      );
+    }
+
+    final service = UserProfileService();
+
+    return StreamBuilder<Map<String, dynamic>>(
+      stream: service.watchProfile(user.uid),
+      builder: (context, snap) {
+        // Nếu Firestore chưa có doc thì vẫn render bằng email auth
+        final data = snap.data ?? <String, dynamic>{};
+
+        final name = (data['name'] ?? user.email?.split('@').first ?? 'User').toString();
+        final email = (data['email'] ?? user.email ?? '').toString();
+
+        return Scaffold(
+          backgroundColor: const Color(0xFF1A103C),
+          appBar: AppBar(
+            title: const Text(
+              "Profile",
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            centerTitle: true,
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.settings, color: Colors.white),
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Settings: chưa làm')),
+                  );
+                },
+              ),
+            ],
+          ),
+          body: SingleChildScrollView(
+            child: Column(
               children: [
-                _buildStatItem("Movies", "124"),
-                _buildStatItem("Reviews", "35"),
-                _buildStatItem("Hours", "280"),
+                const SizedBox(height: 20),
+
+                // 1) AVATAR + NAME + EMAIL
+                const Center(
+                  child: CircleAvatar(
+                    radius: 60,
+                    backgroundColor: Colors.deepPurple,
+                    child: Icon(Icons.person, size: 60, color: Colors.white),
+                  ),
+                ),
+                const SizedBox(height: 15),
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                Text(
+                  email,
+                  style: const TextStyle(fontSize: 14, color: Colors.grey),
+                ),
+                const SizedBox(height: 30),
+
+                // 2) STATS (demo) - nếu muốn, bạn có thể tính thật từ Firestore sau
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _buildStatItem("Movies", "—"),
+                    _buildStatItem("Reviews", "—"),
+                    _buildStatItem("Hours", "—"),
+                  ],
+                ),
+                const SizedBox(height: 30),
+
+                // 3) MENU
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    children: [
+                      _buildMenuItem(
+                        Icons.person_outline,
+                        "Edit Profile",
+                        () => _editName(context, service, user, name),
+                      ),
+                      _buildMenuItem(
+                        Icons.notifications_outlined,
+                        "Notifications",
+                        () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Notifications: chưa làm')),
+                          );
+                        },
+                      ),
+                      _buildMenuItem(
+                        Icons.language,
+                        "Language",
+                        () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Language: chưa làm')),
+                          );
+                        },
+                      ),
+                      _buildMenuItem(
+                        Icons.verified_user_outlined,
+                        "Privacy & Policy",
+                        () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Privacy & Policy: chưa làm')),
+                          );
+                        },
+                      ),
+                      const Divider(color: Colors.white24),
+
+                      // LOG OUT THẬT
+                      _buildMenuItem(
+                        Icons.logout,
+                        "Log Out",
+                        () async {
+                          await FirebaseAuth.instance.signOut();
+                        },
+                        isDestructive: true,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 30),
               ],
             ),
-            const SizedBox(height: 30),
-
-            // 3. MENU CÀI ĐẶT
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                children: [
-                  _buildMenuItem(Icons.person_outline, "Edit Profile", () {}),
-                  _buildMenuItem(
-                    Icons.notifications_outlined,
-                    "Notifications",
-                    () {},
-                  ),
-                  _buildMenuItem(Icons.language, "Language", () {}),
-                  _buildMenuItem(
-                    Icons.verified_user_outlined,
-                    "Privacy & Policy",
-                    () {},
-                  ),
-                  const Divider(color: Colors.white24),
-                  _buildMenuItem(
-                    Icons.logout,
-                    "Log Out",
-                    () {},
-                    isDestructive: true,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 30),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
-  // Widget con để vẽ số liệu thống kê
   Widget _buildStatItem(String label, String count) {
     return Column(
       children: [
@@ -115,7 +207,6 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // Widget con để vẽ các dòng menu
   Widget _buildMenuItem(
     IconData icon,
     String title,

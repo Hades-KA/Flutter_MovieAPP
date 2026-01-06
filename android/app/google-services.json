@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "361498759782",
-    "project_id": "flutter-movie-app-aabe2",
-    "storage_bucket": "flutter-movie-app-aabe2.firebasestorage.app"
+    "project_number": "920098138654",
+    "project_id": "flutter-movie-app-4131a",
+    "storage_bucket": "flutter-movie-app-4131a.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:361498759782:android:3f6aa9aa614af0d22f93a7",
+        "mobilesdk_app_id": "1:920098138654:android:7f668d2cf7e4cb77f51c0f",
         "android_client_info": {
           "package_name": "com.example.movive_app"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyD74lTz7gUU8EO-yvyJ_eg8WHb3GZ2fj14"
+          "current_key": "AIzaSyCtSni4tYxVDxDegGI-VJpHdCTSa4inA-4"
         }
       ],
       "services": {
